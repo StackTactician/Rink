@@ -245,5 +245,23 @@ class CardParseTest(unittest.TestCase):
         self.assertEqual(jarocks._cards(page)[0]["title"], "Mercy (2026)")
 
 
+class CdnHostTest(unittest.TestCase):
+    """The chain lands on a shard of the CDN whose label is not always a
+    dotted subdomain: `10.static.…` and `88static.…` both turn up, and the
+    proxy only streams a host it recognises."""
+
+    def test_every_shard_shape_is_streamable(self):
+        for host in ("static.gfrdaseazzs.com", "10.static.gfrdaseazzs.com",
+                     "88static.gfrdaseazzs.com", "1.static.gfrdaseazzs.com"):
+            self.assertTrue(jarocks.file_host_allowed("https://" + host + "/a/x.mkv"),
+                            host)
+
+    def test_a_host_that_is_not_the_cdn_stays_out(self):
+        for host in ("gfrdaseazzs.com", "evil-gfrdaseazzs.com",
+                     "a.b.static.gfrdaseazzs.com",
+                     "static.gfrdaseazzs.com.evil.net"):
+            self.assertFalse(jarocks.file_host_allowed("https://" + host + "/x"),
+                             host)
+
 if __name__ == "__main__":
     unittest.main()

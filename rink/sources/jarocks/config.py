@@ -35,7 +35,10 @@ def _is_film_or_show(slug):
 
 #: hosts a download link may point at, and the CDN the chain lands on
 _FILE_HOST_RE = re.compile(r"(^|\.)(loadedfiles\.net)$", re.I)
-_CDN_HOST_RE = re.compile(r"(^|\.)static\.gfrdaseazzs\.com$", re.I)
+#: the CDN shard is a label of its own, with or without a dot: `10.static.…`
+#: and `88static.…` are the same host family, so the prefix is one short label
+#: rather than a fixed shape. Anything deeper is not the CDN.
+_CDN_HOST_RE = re.compile(r"^[a-z0-9-]{0,8}\.?static\.gfrdaseazzs\.com$", re.I)
 
 #: never a download: the site itself, metadata sites, trailers
 _SKIP_RE = re.compile(
