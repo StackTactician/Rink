@@ -246,20 +246,21 @@ class CardParseTest(unittest.TestCase):
 
 
 class CdnHostTest(unittest.TestCase):
-    """The chain lands on a shard of the CDN whose label is not always a
-    dotted subdomain: `10.static.…` and `88static.…` both turn up, and the
-    proxy only streams a host it recognises."""
+    """The chain lands on a shard of the CDN whose label rotates freely:
+    `10.static.…`, `88static.…`, and whatever comes next. The zone is the
+    boundary — every host under it serves files, and a host outside it is
+    somebody else's."""
 
-    def test_every_shard_shape_is_streamable(self):
-        for host in ("static.gfrdaseazzs.com", "10.static.gfrdaseazzs.com",
-                     "88static.gfrdaseazzs.com", "1.static.gfrdaseazzs.com"):
+    def test_every_shard_under_the_zone_is_streamable(self):
+        for host in ("gfrdaseazzs.com", "static.gfrdaseazzs.com",
+                     "10.static.gfrdaseazzs.com", "88static.gfrdaseazzs.com",
+                     "a.b.c.static.gfrdaseazzs.com"):
             self.assertTrue(jarocks.file_host_allowed("https://" + host + "/a/x.mkv"),
                             host)
 
-    def test_a_host_that_is_not_the_cdn_stays_out(self):
-        for host in ("gfrdaseazzs.com", "evil-gfrdaseazzs.com",
-                     "a.b.static.gfrdaseazzs.com",
-                     "static.gfrdaseazzs.com.evil.net"):
+    def test_a_host_outside_the_zone_stays_out(self):
+        for host in ("gfrdaseazzs.com.evil.net", "evil-gfrdaseazzs.com",
+                     "egfrdaseazzs.com", "static.gfrdaseazzs.com.ru"):
             self.assertFalse(jarocks.file_host_allowed("https://" + host + "/x"),
                              host)
 
